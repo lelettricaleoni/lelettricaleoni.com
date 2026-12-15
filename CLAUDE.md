@@ -107,3 +107,11 @@ task non le tocca.
 ## Comandi utili
 - `npm run dev` — dev server su http://localhost:3000
 - `npm run build` — verifica TypeScript + build produzione
+
+## Postazione nuova
+Plugin (`.claude/settings.json`), skill (`.claude/skills/`, `skills-lock.json`) e server MCP
+(`.mcp.json`) sono nel repo e si portano dietro da soli. Fuori dal repo vanno rifatti a mano:
+- `git config core.hooksPath .githooks`
+- `npm i -g typescript-language-server typescript` — il plugin `typescript-lsp` lo cerca nel
+  PATH, senza non fa nulla
+- `next-devtools` in `.mcp.json` usa `cmd /c npx`, cioè Windows: su macOS/Linux va tolto il wrapper
