@@ -26,6 +26,7 @@ export const DEFAULT_VISIBILITY: Record<FieldKey, boolean> = {
 export const MAX_BIKES_PER_LINE = 10
 export const MIN_AMOUNT_CENTS = 500
 export const MAX_AMOUNT_CENTS = 200_000
+const AMOUNT_RANGE = 'The amount must be between 5 and 2,000 €'
 
 const rentalDurationSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('afternoon') }),
@@ -45,7 +46,8 @@ export const giftVoucherSpecSchema = z
   .object({
     kind: z.enum(['rental', 'amount']),
     items: z.array(rentalItemSchema).max(6),
-    amountCents: z.int().min(MIN_AMOUNT_CENTS).max(MAX_AMOUNT_CENTS).nullable(),
+    // The bounds are in cents; the message is in euros, as the person typed them.
+    amountCents: z.int().min(MIN_AMOUNT_CENTS, AMOUNT_RANGE).max(MAX_AMOUNT_CENTS, AMOUNT_RANGE).nullable(),
     recipient: z.string().max(40),
     from: z.string().max(40),
     message: z.union([z.object({ preset: z.enum(PRESET_MESSAGES) }), z.object({ text: z.string().max(140) })]).nullable(),

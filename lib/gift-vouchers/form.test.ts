@@ -89,3 +89,13 @@ describe('formToSpec', () => {
     expect(giftVoucherSpecSchema.safeParse(amount).success).toBe(true)
   })
 })
+
+describe('amount out of range', () => {
+  it('says so in euros, not in the cents the schema counts', () => {
+    for (const amountText of ['4.99', '2000.01']) {
+      const result = giftVoucherSpecSchema.safeParse(formToSpec(form({ kind: 'amount', amountText }), categories))
+      expect(result.success).toBe(false)
+      expect(result.error?.issues[0]?.message).toBe('The amount must be between 5 and 2,000 €')
+    }
+  })
+})
