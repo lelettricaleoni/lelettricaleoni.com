@@ -75,3 +75,17 @@ export function cropMarks(format: VoucherFormat): CropMark[] {
   }
   return marks
 }
+
+/** How the sheet shows where to cut: short marks outside the cards for a trimmer, or full outlines for scissors. */
+export type CutGuide = 'marks' | 'lines'
+
+/** The four edges of each card printed on a sheet, drawn on the card's edge. */
+export function cutLines(format: VoucherFormat, slots: Slot[]): CropMark[] {
+  const { w, h } = FORMATS[format].cardMm
+  return slots.flatMap(({ xMm: x, yMm: y }) => [
+    { x1: x, y1: y, x2: x + w, y2: y },
+    { x1: x, y1: y + h, x2: x + w, y2: y + h },
+    { x1: x, y1: y, x2: x, y2: y + h },
+    { x1: x + w, y1: y, x2: x + w, y2: y + h },
+  ])
+}

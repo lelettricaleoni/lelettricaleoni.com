@@ -63,7 +63,9 @@ chieste. `@react-pdf/renderer` 4.9.x dichiara compatibilità con React 19.
 
 ## Cosa si compila
 
-Il modulo sta a sinistra (o sopra, su schermi stretti), l'anteprima PDF a destra.
+Il modulo sta a sinistra (o sopra, su schermi stretti), in tre passi numerati (cosa regala, cosa c'è scritto, come si
+stampa); l'anteprima a destra mostra **un buono solo**, grande, oppure il foglio A4 intero. Stampa e download usano
+sempre il foglio.
 
 **Contenuto** (`kind`):
 - `rental` — righe ripetibili, almeno una: *categoria* × *numero di bici* (1–10) × *durata*.
@@ -115,26 +117,21 @@ Gli elementi vettoriali si estraggono dai PDF sorgente (PyMuPDF, `page.get_svg_i
 ripuliscono e diventano **componenti React-PDF** (`Svg`/`Path`), uno per elemento. Il logo si trascrive dall'SVG già nel
 sito. Verifica: ogni elemento resta vettoriale nel PDF (nessun raster).
 
-**Due stili grafici**, scelti nel modulo:
+**Due disegni, ognuno bianco o a colori** (rivisto con Kevin il 2026-12-15, dopo la prima versione: «Classico» e
+«Pieno» erano lo stesso disegno con due fondi, e i testi erano piccoli e tutti uguali). Kevin ha voluto tenerli entrambi:
 
-- **Classico** — fondo bianco, cunei grigi e chiave in trasparenza, logo a colori, titolo «BUONO REGALO» nel nastro
-  scuro, contenuto in blu/viola. Coerente con i volantini; stampa bene anche su stampanti di casa.
-- **Pieno** — fondo con il gradiente blu→viola, logo e testi in bianco, nastro scuro. Più festoso; consuma più
-  inchiostro (lo dice la guida).
+- **Biglietto** (`ticket`) — il buono come un biglietto: a sinistra il regalo, grande; a destra, dietro una
+  perforazione, la matrice del negozio con scadenza, data di rilascio e un cerchio per timbro e firma.
+- **Poster** (`poster`) — il poster dei prezzi 2026 in piccolo: logo grande, il regalo nei due colori del poster
+  (quante bici in viola, quale bici in blu), la chiave chiara dietro, il telefono nell'etichetta viola inclinata.
 
-Schizzo (Cartolina, Classico, noleggio):
+La versione a colori mette il gradiente blu→viola sotto il regalo e consuma molto inchiostro (lo dice la guida).
 
-```
-┌─────────────────────────────────────┐
-│ ⚡ [LOGO]           ┌──────────────┐ │
-│                     │ BUONO REGALO │ │
-│  Per Marco · da mamma e papà       ▷│
-│  ▶ 2 × eMTB FRONT · 1 giorno       ◁│
-│  «Buon compleanno!»                 │
-│  Valido fino al 15/12/2027   [timbro]│
-│ ▬ Via Roma 90, Dro · 338 123 2434 ▬ │
-└─────────────────────────────────────┘
-```
+**Tipografia.** Anton per il regalo (il più grande possibile nello spazio che resta) e per le date, Lato per il resto.
+Ogni card è un **budget verticale**: logo, etichetta, nomi e contatti prendono il loro spazio, il regalo si adatta a
+quello che resta (`rentalHero` in `components/gift-voucher/cards/parts.tsx`), le durate stanno o tutte accanto o tutte
+sotto la propria bici e non superano mai i tre quarti della sua altezza, e il messaggio personale si rimpicciolisce
+invece di essere tagliato (`fitText`). Anton disegna oltre l'interlinea 1,15: si usa 1,32 (`ANTON_LINE`).
 
 ## Formati e stampa
 
@@ -150,6 +147,8 @@ regole: stessa proporzione per tutte le card dello stesso formato, card ≤ alle
 
 - **Copie**: Kevin sceglie quante copie (1–40); il PDF riempie i posti del foglio e aggiunge pagine. Ogni copia è
   identica (oggi non c'è un codice per copia). Esempio: Cartolina × 6 = 2 pagine, la seconda con 2 posti occupati.
+- **Taglio**: segni agli angoli, fuori dalle card, per taglierina; oppure il **contorno di ogni card** tratteggiato, per
+  chi taglia con le forbici (chiesto da Kevin il 2026-12-15).
 - **Stampa**: due pulsanti, *Stampa* (apre il PDF nella finestra di stampa del browser) e *Scarica PDF*.
   Il nome del file dice cosa è (`buono-regalo-noleggio-cartolina.pdf`).
 - **Fronte/retro**: no, solo fronte. (Un retro con le istruzioni per prenotare richiede l'allineamento della
@@ -164,8 +163,9 @@ Un pannello pieghevole sotto l'anteprima, con piccole illustrazioni SVG (stile i
 2. **Impostazioni**: «Dimensioni effettive» / «100 %», **mai** «Adatta alla pagina»; orientamento come nel PDF;
    qualità alta; tipo di carta «cartoncino» o «carta pesante».
 3. **Prima una prova** su carta normale, da sovrapporre al cartoncino controluce.
-4. **Taglio**: taglierina o cutter con riga metallica, seguendo i segni agli angoli.
-5. Lo stile *Pieno* usa molto inchiostro: su una stampante di casa conviene *Classico*.
+4. **Taglio**: taglierina o cutter con riga metallica, seguendo i segni agli angoli; oppure forbici, seguendo il
+   contorno stampato.
+5. Le versioni a colori usano molto inchiostro: su una stampante di casa conviene quella bianca.
 
 I testi della guida sono in inglese come il resto del pannello.
 

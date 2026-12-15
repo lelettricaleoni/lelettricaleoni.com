@@ -49,29 +49,40 @@ describe('formatDuration', () => {
 })
 
 describe('voucherText, typed', () => {
-  it('writes each rental line out in full, without a price', () => {
+  it('gives each rental line as quantity, bike and duration, without a price', () => {
     const text = voucherText(spec(), copies.it)
-    expect(text.items).toEqual(['2 × eMTB Front · 1 giorno'])
-    expect(text.items!.join(' ')).not.toContain('€')
+    expect(text.rental).toEqual([{ quantity: 2, name: 'eMTB Front', duration: '1 giorno' }])
+    expect(JSON.stringify(text.rental)).not.toContain('€')
     expect(text.amount).toBeUndefined()
+    expect(text.blankRental).toBeUndefined()
+    expect(text.note).toBe(copies.it.rental_note)
   })
 
   it('formats the amount for the voucher language', () => {
-    expect(voucherText(spec({ kind: 'amount', items: [], amountCents: 7000 }), copies.it).amount).toBe('70 €')
-    expect(voucherText(spec({ kind: 'amount', items: [], amountCents: 7000, language: 'en' }), copies.en).amount).toBe('€70')
-    expect(voucherText(spec({ kind: 'amount', items: [], amountCents: 7050 }), copies.it).amount).toBe('70,50 €')
+    expect(voucherText(spec({ kind: 'amount', items: [], amountCents: 7000 }), copies.it).amount?.value).toBe('70 €')
+    expect(voucherText(spec({ kind: 'amount', items: [], amountCents: 7000, language: 'en' }), copies.en).amount?.value).toBe('€70')
+    expect(voucherText(spec({ kind: 'amount', items: [], amountCents: 7050 }), copies.it).amount?.value).toBe('70,50 €')
+    expect(voucherText(spec({ kind: 'amount', items: [], amountCents: 7000 }), copies.it).note).toBe(copies.it.amount_note)
   })
 
   it('writes the expiry as a European date and leaves it out when switched off', () => {
-    expect(voucherText(spec(), copies.it).expiresOn).toContain('15/12/2027')
-    expect(voucherText(spec({ language: 'en' }), copies.en).expiresOn).toContain('15/12/2027')
+    expect(voucherText(spec(), copies.it).expiresOn).toEqual({ label: copies.it.valid_until, value: '15/12/2027' })
+    expect(voucherText(spec({ language: 'en' }), copies.en).expiresOn?.value).toBe('15/12/2027')
+    expect(voucherText(spec({ language: 'de' }), copies.de).expiresOn?.value).toBe('15.12.2027')
     expect(voucherText(spec({ visible: { ...DEFAULT_VISIBILITY, expiresOn: false } }), copies.it).expiresOn).toBeUndefined()
   })
 
   it('leaves out an empty field instead of printing its label', () => {
-    const text = voucherText(spec({ recipient: '  ', message: null }), copies.it)
+    const text = voucherText(spec({ recipient: '  ', message: null, expiresOn: null }), copies.it)
     expect(text.recipient).toBeUndefined()
     expect(text.message).toBeUndefined()
+    expect(text.expiresOn).toBeUndefined()
+  })
+
+  it('labels the people', () => {
+    const text = voucherText(spec(), copies.it)
+    expect(text.recipient).toEqual({ label: copies.it.for, value: 'Marco' })
+    expect(text.from).toEqual({ label: copies.it.from, value: 'Mamma e papà' })
   })
 
   it('prints a preset message in the voucher language, or the free text as written', () => {
@@ -79,14 +90,14 @@ describe('voucherText, typed', () => {
     expect(voucherText(spec({ message: { text: 'Divertiti!' } }), copies.it).message).toBe('Divertiti!')
   })
 
-  it('prints only a blank line for the issue date, which Kevin writes by hand', () => {
+  it('leaves the issue date blank, for Kevin to write by hand', () => {
     const text = voucherText(spec({ visible: { ...DEFAULT_VISIBILITY, issuedOn: true } }), copies.it)
-    expect(text.issuedOn).toMatch(/^Data di rilascio _+$/)
+    expect(text.issuedOn).toEqual({ label: copies.it.issued_on, value: null })
   })
 
   it('prints the shop contacts, never the Gmail address', () => {
     const text = voucherText(spec(), copies.it)
-    expect(text.contacts).toContain(BUSINESS_CONTACT.email)
+    expect(text.contacts).toEqual(BUSINESS_CONTACT)
     expect(JSON.stringify(text)).not.toContain('gmail')
   })
 })
@@ -95,24 +106,28 @@ describe('voucherText, handwritten', () => {
   it('prints a switched-off field not at all, not even its label', () => {
     const text = voucherText(spec({ fill: 'handwritten', visible: { ...DEFAULT_VISIBILITY, recipient: false } }), copies.it)
     expect(text.recipient).toBeUndefined()
-    expect(text.from).toMatch(/^Da parte di _+$/)
+    expect(text.from).toEqual({ label: copies.it.from, value: null })
   })
 
-  it('prints blank rental lines and ignores the typed values', () => {
+  it('gives blank rental lines and ignores the typed values', () => {
     const text = voucherText(spec({ fill: 'handwritten' }), copies.it)
-    expect(text.items!.length).toBeGreaterThan(0)
-    for (const line of text.items!) {
-      expect(line).toContain(copies.it.handwritten.bikes)
-      expect(line).toContain(copies.it.handwritten.type)
-      expect(line).toContain(copies.it.handwritten.duration)
-      expect(line).toContain('____')
-      expect(line).not.toContain('eMTB Front')
-    }
-    expect(text.recipient).not.toContain('Marco')
+    expect(text.rental).toBeUndefined()
+    const { bikes, type, duration } = copies.it.handwritten
+    expect(text.blankRental).toEqual({ lines: 2, bikes, type, duration })
+    expect(text.recipient).toEqual({ label: copies.it.for, value: null })
+    expect(JSON.stringify(text)).not.toContain('eMTB Front')
   })
 
-  it('prints a blank value line for an amount voucher', () => {
-    const text = voucherText(spec({ kind: 'amount', items: [], amountCents: null, fill: 'handwritten' }), copies.it)
-    expect(text.amount).toMatch(/^Valore € _+$/)
+  it('gives a blank value for an amount voucher', () => {
+    const text = voucherText(spec({ kind: 'amount', items: [], amountCents: 7000, fill: 'handwritten' }), copies.it)
+    expect(text.amount).toEqual({ label: copies.it.handwritten.value, value: null })
+  })
+
+  it('leaves a blank expiry line even without a date', () => {
+    expect(voucherText(spec({ fill: 'handwritten', expiresOn: null }), copies.it).expiresOn).toEqual({ label: copies.it.valid_until, value: null })
+  })
+
+  it('prints no message', () => {
+    expect(voucherText(spec({ fill: 'handwritten' }), copies.it).message).toBeUndefined()
   })
 })

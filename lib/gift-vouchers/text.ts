@@ -12,24 +12,31 @@ import type { GiftVoucherSpec, RentalDuration, VoucherLanguage } from './spec'
 
 export type VoucherCopy = (typeof it)['gift_voucher']
 
+/** A labelled line of the voucher. `value: null` means a blank line, for writing on by hand. */
+export type Labelled = { label: string; value: string | null }
+export type RentalLine = { quantity: number; name: string; duration: string }
+
+/**
+ * Everything the voucher prints, already in its language, and nothing it does not: a switched-off field is absent.
+ * How it looks is the card's business.
+ */
 export type VoucherText = {
   title: string
-  recipient?: string
-  from?: string
-  items?: string[]
-  amount?: string
-  amountNote?: string
-  rentalNote?: string
+  recipient?: Labelled
+  from?: Labelled
+  rental?: RentalLine[]
+  blankRental?: { lines: number; bikes: string; type: string; duration: string }
+  amount?: Labelled
+  note?: string
   message?: string
-  expiresOn?: string
-  issuedOn?: string
+  expiresOn?: Labelled
+  issuedOn?: Labelled
   stamp?: string
-  contacts?: string[]
+  contacts?: typeof BUSINESS_CONTACT
 }
 
 const LOCALE_TAG: Record<VoucherLanguage, string> = { it: 'it-IT', en: 'en-GB', de: 'de-DE' }
-const BLANK_SHORT = '________'
-const BLANK_LONG = '________________'
+const BLANK_RENTAL_LINES = 2
 
 /** Intl puts narrow and non-breaking spaces in money and dates; the PDF fonts are safest with plain ones. */
 const plainSpaces = (value: string) => value.replace(/[  ]/g, ' ')
@@ -58,7 +65,9 @@ export function voucherText(spec: GiftVoucherSpec, copy: VoucherCopy): VoucherTe
   const { visible, language } = spec
   const byHand = spec.fill === 'handwritten'
   const nonEmpty = (value: string) => (value.trim() ? value.trim() : undefined)
-  const labelled = (label: string, value: string | undefined) => (byHand ? `${label} ${BLANK_LONG}` : value && `${label} ${value}`)
+  // By hand every switched-on field gets its blank line; typed, a field with nothing in it is left out.
+  const labelled = (label: string, value: string | undefined): Labelled | undefined =>
+    byHand ? { label, value: null } : value === undefined ? undefined : { label, value }
 
   const text: VoucherText = { title: copy.title }
 
@@ -66,29 +75,25 @@ export function voucherText(spec: GiftVoucherSpec, copy: VoucherCopy): VoucherTe
   if (visible.from) text.from = labelled(copy.from, nonEmpty(spec.from))
 
   if (spec.kind === 'rental') {
-    text.items = byHand
-      ? Array.from({ length: 2 }, () =>
-          `${copy.handwritten.bikes} ____  ${copy.handwritten.type} ${BLANK_LONG}  ${copy.handwritten.duration} ${BLANK_SHORT}`)
-      : spec.items.map((item) => `${item.quantity} × ${item.categoryName} · ${formatDuration(item.duration, copy)}`)
-    text.rentalNote = copy.rental_note
+    if (byHand) {
+      const { bikes, type, duration } = copy.handwritten
+      text.blankRental = { lines: BLANK_RENTAL_LINES, bikes, type, duration }
+    } else {
+      text.rental = spec.items.map((item) => ({ quantity: item.quantity, name: item.categoryName, duration: formatDuration(item.duration, copy) }))
+    }
+    text.note = copy.rental_note
   } else {
-    text.amount = byHand
-      ? `${copy.handwritten.value} € ${BLANK_SHORT}`
-      : spec.amountCents === null ? undefined : formatAmount(spec.amountCents, language)
-    text.amountNote = copy.amount_note
+    text.amount = labelled(copy.handwritten.value, spec.amountCents === null ? undefined : formatAmount(spec.amountCents, language))
+    text.note = copy.amount_note
   }
 
   if (visible.message && !byHand && spec.message) {
     text.message = 'preset' in spec.message ? copy.presets[spec.message.preset] : nonEmpty(spec.message.text)
   }
-  if (visible.expiresOn) {
-    text.expiresOn = labelled(copy.valid_until, spec.expiresOn ? formatDate(spec.expiresOn, language) : undefined)
-  }
-  if (visible.issuedOn) text.issuedOn = `${copy.issued_on} ${BLANK_SHORT}`
+  if (visible.expiresOn) text.expiresOn = labelled(copy.valid_until, spec.expiresOn ? formatDate(spec.expiresOn, language) : undefined)
+  if (visible.issuedOn) text.issuedOn = { label: copy.issued_on, value: null }
   if (visible.stamp) text.stamp = copy.stamp
-  if (visible.contacts) {
-    text.contacts = [BUSINESS_CONTACT.address, BUSINESS_CONTACT.phone, BUSINESS_CONTACT.web, BUSINESS_CONTACT.email]
-  }
+  if (visible.contacts) text.contacts = BUSINESS_CONTACT
 
   for (const key of Object.keys(text) as (keyof VoucherText)[]) if (text[key] === undefined) delete text[key]
   return text

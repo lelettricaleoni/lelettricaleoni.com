@@ -25,22 +25,22 @@ const STEPS: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: Scissors,
     title: 'Cutting',
-    body: 'A paper trimmer, or a cutter with a metal ruler. Cut along the lines that join the marks at the corners: the marks stay outside the card.',
+    body: 'With "Corner marks", use a paper trimmer or a cutter with a metal ruler and cut along the lines that join the marks: they stay outside the card. With "Cut lines", every card has its outline printed on it, to follow with scissors.',
   },
   {
     icon: Droplets,
     title: 'Ink',
-    body: 'The "Full" style covers the card in colour and uses a lot of ink. On a home printer "Classic" is the better choice.',
+    body: 'The colour versions cover the card in the blue and purple gradient and use a lot of ink. On a home printer the white ones are the better choice.',
   },
 ]
 
-/** A sheet of the chosen format drawn to scale, with its cards and cut marks: how the vouchers come out of the printer. */
-function SheetSketch({ format, copies }: { format: VoucherFormat; copies: number }) {
+/** A sheet of the chosen format drawn to scale, with its cards: how the vouchers come out of the printer. */
+export function SheetSketch({ format, copies, height = 144 }: { format: VoucherFormat; copies: number; height?: number }) {
   const { page, cardMm, slots } = FORMATS[format]
   const { w, h } = pageSizeMm(format)
   const filled = Math.min(copies, slots.length)
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-36 w-auto shrink-0 drop-shadow-sm" role="img" aria-label={`A4 ${page} sheet with ${slots.length} cards`}>
+    <svg viewBox={`0 0 ${w} ${h}`} className="shrink-0 drop-shadow-sm" style={{ height, width: 'auto' }} role="img" aria-label={`A4 ${page} sheet with ${slots.length} cards`}>
       <rect width={w} height={h} fill="white" stroke="#d4d4d4" />
       {slots.map((slot, i) => (
         <rect key={i} x={slot.xMm} y={slot.yMm} width={cardMm.w} height={cardMm.h} rx={1.5}

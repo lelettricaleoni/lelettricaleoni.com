@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { FORMATS, SAFE_MARGIN_MM, pageSizeMm, paginate, cropMarks, type VoucherFormat } from './layout'
+import { FORMATS, SAFE_MARGIN_MM, pageSizeMm, paginate, cropMarks, cutLines, type VoucherFormat } from './layout'
 
 const formats = Object.keys(FORMATS) as VoucherFormat[]
 
@@ -84,5 +84,33 @@ describe('cropMarks', () => {
     const ys = new Set(slots.flatMap((s) => [s.yMm, s.yMm + cardMm.h]))
     for (const x of xs) expect(marks.some((m) => m.x1 === x && m.x2 === x)).toBe(true)
     for (const y of ys) expect(marks.some((m) => m.y1 === y && m.y2 === y)).toBe(true)
+  })
+})
+
+describe('cutLines', () => {
+  it('draws the outline of every card on the sheet, to follow with scissors', () => {
+    const slots = paginate('postcard', 3)[0]
+    const lines = cutLines('postcard', slots)
+    expect(lines).toHaveLength(3 * 4)
+    const { w, h } = FORMATS.postcard.cardMm
+    const first = slots[0]
+    expect(lines).toContainEqual({ x1: first.xMm, y1: first.yMm, x2: first.xMm + w, y2: first.yMm })
+    expect(lines).toContainEqual({ x1: first.xMm, y1: first.yMm + h, x2: first.xMm + w, y2: first.yMm + h })
+  })
+
+  it('outlines only the cards printed on that sheet, not the empty slots', () => {
+    expect(cutLines('mini', paginate('mini', 12)[1])).toHaveLength(2 * 4)
+  })
+
+  it('stays inside the printable area', () => {
+    for (const format of Object.keys(FORMATS) as VoucherFormat[]) {
+      const page = pageSizeMm(format)
+      for (const line of cutLines(format, FORMATS[format].slots)) {
+        for (const x of [line.x1, line.x2]) expect(x).toBeGreaterThanOrEqual(SAFE_MARGIN_MM)
+        for (const x of [line.x1, line.x2]) expect(x).toBeLessThanOrEqual(page.w - SAFE_MARGIN_MM)
+        for (const y of [line.y1, line.y2]) expect(y).toBeGreaterThanOrEqual(SAFE_MARGIN_MM)
+        for (const y of [line.y1, line.y2]) expect(y).toBeLessThanOrEqual(page.h - SAFE_MARGIN_MM)
+      }
+    }
   })
 })

@@ -1,5 +1,5 @@
 import { toCents } from '@/lib/money'
-import type { VoucherFormat } from './layout'
+import type { CutGuide, VoucherFormat } from './layout'
 import {
   DEFAULT_VISIBILITY, defaultExpiresOn, isDurationAllowed,
   type CategoryOption, type FieldKey, type GiftVoucherSpec, type PresetMessage, type RentalDuration, type VoucherLanguage,
@@ -25,7 +25,10 @@ export type VoucherForm = {
   fill: GiftVoucherSpec['fill']
   visible: Record<FieldKey, boolean>
   format: VoucherFormat
-  style: 'classic' | 'full'
+  design: 'ticket' | 'poster'
+  /** On the brand gradient instead of white: striking, and a lot of ink on a home printer. */
+  gradient: boolean
+  cut: CutGuide
   copies: number
 }
 
@@ -56,7 +59,9 @@ export function initialForm(now: Date, categories: CategoryOption[]): VoucherFor
     fill: 'typed',
     visible: { ...DEFAULT_VISIBILITY },
     format: 'postcard',
-    style: 'classic',
+    design: 'ticket',
+    gradient: false,
+    cut: 'marks',
     copies: 1,
   }
 }

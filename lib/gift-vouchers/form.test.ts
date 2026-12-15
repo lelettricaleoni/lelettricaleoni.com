@@ -14,12 +14,12 @@ function form(overrides: Partial<VoucherForm> = {}): VoucherForm {
 }
 
 describe('initialForm', () => {
-  it('starts as a one-line rental of the first category, a postcard, one copy, in Italian', () => {
+  it('starts as a one-line rental of the first category: a white ticket postcard with corner marks, one copy, in Italian', () => {
     const start = initialForm(NEW_YEARS_EVE, categories)
     expect(start.kind).toBe('rental')
     expect(start.items).toHaveLength(1)
     expect(start.items[0]).toMatchObject({ categoryId: 'front', quantity: 1, duration: { kind: 'days', days: 1 } })
-    expect(start).toMatchObject({ format: 'postcard', style: 'classic', copies: 1, language: 'it', fill: 'typed' })
+    expect(start).toMatchObject({ format: 'postcard', design: 'ticket', gradient: false, cut: 'marks', copies: 1, language: 'it', fill: 'typed' })
   })
 
   it('expires a year after the day in Rome, not in UTC', () => {
