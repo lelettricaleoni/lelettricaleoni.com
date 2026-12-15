@@ -64,6 +64,8 @@ Il vecchio indirizzo `/assets/pdf/*` (un PDF che Google aveva indicizzato col si
 2. Per **telefono** e **orari**: aggiorna anche i PDF, rifacendoli dalla grafica, e Google Business Profile.
 3. Per un'**email**: controlla l'alias su Cloudflare (la regola di inoltro) prima di pubblicarla.
 4. Per la **partita IVA**: solo `components/footer.tsx`.
+5. **Buoni regalo** (dal 2026-12-15): indirizzo, telefono, sito ed email stampati sul buono vengono da
+   `lib/business-contact.ts`, l'unico punto da cambiare per loro. Il resto del sito non lo usa ancora.
 
 ```
 git grep -n -E "338 123 2434|393381232434|1232434|info@lelettricaleoni|02622600225|Via Roma|09:00"

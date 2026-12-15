@@ -261,5 +261,34 @@
     "subtitle": "Choose a password of at least 8 characters",
     "label": "New password",
     "submit": "Save password"
+  },
+  "gift_voucher": {
+    "title": "Gift voucher",
+    "for": "For",
+    "from": "From",
+    "valid_until": "Valid until",
+    "issued_on": "Date of issue",
+    "stamp": "Stamp and signature",
+    "amount_note": "To spend on rentals, repairs and purchases in the shop",
+    "rental_note": "Book by phone or drop by the shop",
+    "tagline": "eBike rental & services",
+    "duration": {
+      "afternoon": "afternoon (2–7 pm)",
+      "day_one": "1 day",
+      "day_other": "{n} days"
+    },
+    "handwritten": {
+      "bikes": "Bikes",
+      "type": "Type",
+      "duration": "Duration",
+      "value": "Value"
+    },
+    "presets": {
+      "birthday": "Happy birthday!",
+      "christmas": "Merry Christmas!",
+      "anniversary": "Happy anniversary!",
+      "thanks": "Thank you so much!",
+      "enjoy": "Have fun on Lake Garda!"
+    }
   }
 }

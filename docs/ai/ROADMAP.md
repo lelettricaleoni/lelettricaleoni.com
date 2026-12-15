@@ -88,6 +88,10 @@
 
 ## Un giorno
 
+- **Buoni regalo: salvarli e venderli online** (Kevin, 2026-12-15). Oggi `/manage/gift-vouchers` li stampa soltanto e non li
+  salva (spec `docs/superpowers/specs/2026-12-15-gift-vouchers-design.md`). Poi: salvarli nel database con un codice per
+  copia, per validarli al banco; più avanti venderli dal sito con Stripe. Lo schema (`lib/gift-vouchers/spec.ts`) e i
+  componenti del PDF (`components/gift-voucher/`) sono già pensati per servire anche lì; la card ha già il posto per il codice.
 - **Ridurre il danno di un'eventuale iniezione SQL: un ruolo del database con meno permessi** (Kevin, 2026-10-07, dopo un controllo
   del codice). Oggi l'app si collega come `postgres`, quindi l'RLS non la limita: se una query costruita male sfuggisse, avrebbe i
   poteri di `postgres`. Il codice è pulito (ogni valore è un parametro legato; nessun `sql.raw`, `.unsafe()` o stringa a mano; una

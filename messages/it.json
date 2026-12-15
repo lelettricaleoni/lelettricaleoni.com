@@ -261,5 +261,34 @@
     "subtitle": "Scegli una password di almeno 8 caratteri",
     "label": "Nuova password",
     "submit": "Salva password"
+  },
+  "gift_voucher": {
+    "title": "Buono regalo",
+    "for": "Per",
+    "from": "Da parte di",
+    "valid_until": "Valido fino al",
+    "issued_on": "Data di rilascio",
+    "stamp": "Timbro e firma",
+    "amount_note": "Da usare per noleggi, riparazioni e acquisti in negozio",
+    "rental_note": "Prenota per telefono o passa in negozio",
+    "tagline": "eBike rental & services",
+    "duration": {
+      "afternoon": "pomeriggio (14–19)",
+      "day_one": "1 giorno",
+      "day_other": "{n} giorni"
+    },
+    "handwritten": {
+      "bikes": "N° bici",
+      "type": "Tipo",
+      "duration": "Durata",
+      "value": "Valore"
+    },
+    "presets": {
+      "birthday": "Buon compleanno!",
+      "christmas": "Buon Natale!",
+      "anniversary": "Buon anniversario!",
+      "thanks": "Grazie di cuore!",
+      "enjoy": "Buon divertimento sul Garda!"
+    }
   }
 }

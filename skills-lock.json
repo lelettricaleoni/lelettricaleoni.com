@@ -1,23 +1,31 @@
 {
-  "version": 1,
   "skills": {
     "react-email": {
-      "source": "resend/react-email",
-      "sourceType": "github",
+      "computedHash": "64c9b3d0ab4041e52194d494a0c77ac61e71b041366fa5b5de0a60864d3d6d6f",
       "skillPath": "skills/react-email/SKILL.md",
-      "computedHash": "aafd7a5f1e1e44dae83dc545eb2fac7c45d5eb20c1dd47afbebd879eb825fa64"
+      "source": "resend/react-email",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "e6e247e855b0a72d056db5645541a39399ddf6da",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "installMode": "copy",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
     },
     "supabase": {
-      "source": "supabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "bce8581499f49f1760b4afde221e0bdc987037ad4633fde928770d052ffe9ee1",
       "skillPath": "skills/supabase/SKILL.md",
-      "computedHash": "b77176bbd69eb179e1250eac478178a43f635f5f9efecb9cf196eb5482d7e8c8"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     },
     "supabase-postgres-best-practices": {
-      "source": "supabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "b50d9e9a02427e092300096679fee6406959da1654313ff8d06c9cb7cdca3bee",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
-      "computedHash": "38fb49d3b57c46cba18b07a44254bd42c4c93903fda1d8cb683429615d32fec4"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
