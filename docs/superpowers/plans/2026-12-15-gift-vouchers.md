@@ -15,7 +15,7 @@
 - Nessuna migrazione, nessuna scrittura nel database: la pagina legge solo `bike_categories`.
 - Codice, identificatori, commenti e testi del pannello in inglese; i testi **stampati sul buono** vivono in `messages/{it,en,de}.json` sotto la chiave `gift_voucher`.
 - Nessun CDN: font `.ttf` in `public/fonts/gift-voucher/`.
-- Il PDF non contiene mai `lelettricaleoni@gmail.com`; email stampata: `info@lelettricaleoni.com`.
+- Il PDF non contiene mai l'indirizzo Gmail del negozio (vedi `lib/contact-details.test.ts`); email stampata: `info@lelettricaleoni.com`.
 - Nessun testo infrastrutturale nell'interfaccia (niente «PDF generated with…»).
 - Il prezzo non compare su un buono noleggio.
 - Importi in centesimi interi; date di calendario come stringhe `YYYY-MM-DD`, «oggi» in `Europe/Rome`.
