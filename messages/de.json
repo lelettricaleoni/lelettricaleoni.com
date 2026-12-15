@@ -261,5 +261,34 @@
     "subtitle": "Wähle ein Passwort mit mindestens 8 Zeichen",
     "label": "Neues Passwort",
     "submit": "Passwort speichern"
+  },
+  "gift_voucher": {
+    "title": "Geschenkgutschein",
+    "for": "Für",
+    "from": "Von",
+    "valid_until": "Gültig bis",
+    "issued_on": "Ausstellungsdatum",
+    "stamp": "Stempel und Unterschrift",
+    "amount_note": "Einzulösen für Verleih, Reparaturen und Einkäufe im Geschäft",
+    "rental_note": "Telefonisch buchen oder im Geschäft vorbeikommen",
+    "tagline": "eBike rental & services",
+    "duration": {
+      "afternoon": "Nachmittag (14–19 Uhr)",
+      "day_one": "1 Tag",
+      "day_other": "{n} Tage"
+    },
+    "handwritten": {
+      "bikes": "Anzahl Räder",
+      "type": "Typ",
+      "duration": "Dauer",
+      "value": "Wert"
+    },
+    "presets": {
+      "birthday": "Alles Gute zum Geburtstag!",
+      "christmas": "Frohe Weihnachten!",
+      "anniversary": "Alles Gute zum Jahrestag!",
+      "thanks": "Herzlichen Dank!",
+      "enjoy": "Viel Spaß am Gardasee!"
+    }
   }
 }
